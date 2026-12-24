@@ -1,0 +1,24 @@
+{
+  "source_script": "build_grating_antenna_3D.lsf",
+  "simulation_dimension": "3D",
+  "run_full_simulation": 0,
+  "wavelength_nm": 1550,
+  "input_mode": "fundamental TE mode",
+  "propagation": "+x",
+  "periods": 20,
+  "period_nm": 600,
+  "duty_cycle": 0.5,
+  "tooth_length_nm": 300,
+  "tooth_width_nm": 2000,
+  "periods_times_pitch_nm": 12000,
+  "waveguide_width_nm": 500,
+  "silicon_thickness_nm": 220,
+  "oxide_spacer_nm": 50,
+  "nitride_thickness_nm": 300,
+  "fixed_indices": {
+    "SiO2_substrate": 1.444,
+    "Si": 3.476,
+    "SiO2_spacer": 1.444,
+    "Si3N4": 2.0
+  }
+}

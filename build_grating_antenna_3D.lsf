@@ -1,0 +1,314 @@
+switchtolayout;
+deleteall;
+
+# ==================================================
+# 3D Si / SiO2 / Si3N4 grating antenna for FDTD
+# Ansys Lumerical 2026 R1
+#
+# Default action: build the model and save the .fsp file.
+# It does not run the full simulation. Change run_full_simulation to 1
+# only after checking the geometry and monitor placement.
+#
+# Material note:
+# This script uses object-defined dielectric indices by default because
+# material-library names can differ between installations. These values are
+# the requested fallbacks:
+# Si n=3.476, SiO2 n=1.444, Si3N4 n=2.0, air n=1.0.
+# To use library materials, replace the material/index assignments with the
+# local library names, e.g. "Si (Silicon) - Palik",
+# "SiO2 (Glass) - Palik", or the matching names in your installation.
+# ==================================================
+
+um = 1e-6;
+nm = 1e-9;
+
+lambda0 = 1.55*um;
+run_full_simulation = 0;
+
+# Grating scale. Use N=20 for model/debug runs, then N=100 for the full model.
+N = 20;
+period = 600*nm;
+duty = 0.5;
+tooth_length = duty*period;
+gap_length = (1-duty)*period;
+grating_length = N*period;
+
+# Vertical stack.
+t_si = 220*nm;
+wg_width = 500*nm;
+t_spacer = 50*nm;
+t_sin = 300*nm;
+t_substrate = 2.5*um;
+air_above = 3.0*um;
+
+z_si_min = 0;
+z_si_max = t_si;
+z_spacer_min = z_si_max;
+z_spacer_max = z_si_max + t_spacer;
+z_sin_min = z_spacer_max;
+z_sin_max = z_spacer_max + t_sin;
+
+# Lateral layout.
+input_wg_length = 6*um;
+output_wg_length = 6*um;
+y_air_span = 4.0*um;
+grating_y_span = 2.0*um;
+
+x_grating_start = 0;
+x_grating_end = grating_length;
+xmin = -input_wg_length;
+xmax = x_grating_end + output_wg_length;
+ymin = -y_air_span/2;
+ymax = y_air_span/2;
+zmin = -t_substrate;
+zmax = z_sin_max + air_above;
+
+source_x = -4.5*um;
+p_reflect_x = -5.3*um;
+p_in_x = -1.2*um;
+p_through_x = x_grating_end + 1.5*um;
+p_up_z = z_sin_max + 0.8*um;
+p_down_z = -0.8*um;
+
+?"Building 3D grating antenna with N="+num2str(N)+", length="+num2str(grating_length/um)+" um";
+
+# ==================================================
+# FDTD region
+# ==================================================
+addfdtd;
+set("dimension","3D");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",ymin);
+set("y max",ymax);
+set("z min",zmin);
+set("z max",zmax);
+set("x min bc","PML");
+set("x max bc","PML");
+set("y min bc","PML");
+set("y max bc","PML");
+set("z min bc","PML");
+set("z max bc","PML");
+set("mesh accuracy",2);
+set("simulation time",1500e-15);
+
+# ==================================================
+# Geometry: SiO2 substrate, Si waveguide, SiO2 spacer, Si3N4 grating
+# ==================================================
+addrect;
+set("name","SiO2_substrate");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",ymin);
+set("y max",ymax);
+set("z min",zmin);
+set("z max",0);
+set("material","<Object defined dielectric>");
+set("index",1.444);
+
+addrect;
+set("name","Si_waveguide_220nm_xprop");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",-wg_width/2);
+set("y max",wg_width/2);
+set("z min",z_si_min);
+set("z max",z_si_max);
+set("material","<Object defined dielectric>");
+set("index",3.476);
+
+addrect;
+set("name","SiO2_spacer_50nm");
+set("x min",x_grating_start - 0.5*um);
+set("x max",x_grating_end + 0.5*um);
+set("y min",-grating_y_span/2);
+set("y max",grating_y_span/2);
+set("z min",z_spacer_min);
+set("z max",z_spacer_max);
+set("material","<Object defined dielectric>");
+set("index",1.444);
+
+for(i=1:N) {
+    addrect;
+    set("name","Si3N4_grating_tooth_"+num2str(i));
+    set("x min",x_grating_start + (i-1)*period);
+    set("x max",x_grating_start + (i-1)*period + tooth_length);
+    set("y min",-grating_y_span/2);
+    set("y max",grating_y_span/2);
+    set("z min",z_sin_min);
+    set("z max",z_sin_max);
+    set("material","<Object defined dielectric>");
+    set("index",2.0);
+}
+
+# ==================================================
+# Mode source: TE0 in the silicon waveguide, propagating +x
+# ==================================================
+addmode;
+set("name","source_TE0");
+set("injection axis","x-axis");
+set("direction","Forward");
+set("x",source_x);
+set("y",0);
+set("y span",2.0*um);
+set("z",t_si/2);
+set("z span",1.4*um);
+set("wavelength start",lambda0);
+set("wavelength stop",lambda0);
+set("mode selection","fundamental TE mode");
+
+# ==================================================
+# Power monitors
+# ==================================================
+addpower;
+set("name","P_reflect");
+set("monitor type","2D X-normal");
+set("x",p_reflect_x);
+set("y min",-1.4*um);
+set("y max",1.4*um);
+set("z min",-0.5*um);
+set("z max",1.2*um);
+
+addpower;
+set("name","P_in");
+set("monitor type","2D X-normal");
+set("x",p_in_x);
+set("y min",-1.4*um);
+set("y max",1.4*um);
+set("z min",-0.5*um);
+set("z max",1.2*um);
+
+addpower;
+set("name","P_through");
+set("monitor type","2D X-normal");
+set("x",p_through_x);
+set("y min",-1.4*um);
+set("y max",1.4*um);
+set("z min",-0.5*um);
+set("z max",1.2*um);
+
+addpower;
+set("name","P_up");
+set("monitor type","2D Z-normal");
+set("x min",x_grating_start - 0.5*um);
+set("x max",x_grating_end + 0.5*um);
+set("y min",-1.6*um);
+set("y max",1.6*um);
+set("z",p_up_z);
+
+addpower;
+set("name","P_down");
+set("monitor type","2D Z-normal");
+set("x min",x_grating_start - 0.5*um);
+set("x max",x_grating_end + 0.5*um);
+set("y min",-1.6*um);
+set("y max",1.6*um);
+set("z",p_down_z);
+
+# Optional near-field plane for later far-field projection.
+addpower;
+set("name","nearfield_up_for_farfield");
+set("monitor type","2D Z-normal");
+set("x min",x_grating_start - 1.0*um);
+set("x max",x_grating_end + 1.0*um);
+set("y min",-1.8*um);
+set("y max",1.8*um);
+set("z",z_sin_max + 1.2*um);
+
+# ==================================================
+# Field monitors
+# ==================================================
+addprofile;
+set("name","E_field_xz_center");
+set("monitor type","2D Y-normal");
+set("x min",xmin + 0.5*um);
+set("x max",xmax - 0.5*um);
+set("y",0);
+set("z min",-0.6*um);
+set("z max",z_sin_max + 2.0*um);
+
+addprofile;
+set("name","E_field_xy_above_grating");
+set("monitor type","2D Z-normal");
+set("x min",x_grating_start - 0.5*um);
+set("x max",x_grating_end + 0.5*um);
+set("y min",-1.8*um);
+set("y max",1.8*um);
+set("z",z_sin_max + 0.25*um);
+
+# ==================================================
+# Mesh overrides. Conservative for N=20; refine after geometry validation.
+# ==================================================
+addmesh;
+set("name","mesh_Si_waveguide");
+set("x min",xmin + 0.5*um);
+set("x max",xmax - 0.5*um);
+set("y min",-0.45*um);
+set("y max",0.45*um);
+set("z min",-0.05*um);
+set("z max",z_si_max + 0.05*um);
+set("dx",40*nm);
+set("dy",30*nm);
+set("dz",20*nm);
+
+addmesh;
+set("name","mesh_spacer_grating_nearfield");
+set("x min",x_grating_start - 0.5*um);
+set("x max",x_grating_end + 0.5*um);
+set("y min",-1.15*um);
+set("y max",1.15*um);
+set("z min",z_si_max - 0.03*um);
+set("z max",z_sin_max + 0.4*um);
+set("dx",40*nm);
+set("dy",40*nm);
+set("dz",15*nm);
+
+setglobalmonitor("frequency points",1);
+
+save("grating_antenna_3D_2026R1.fsp");
+?"Saved grating_antenna_3D_2026R1.fsp";
+
+if(run_full_simulation) {
+    run;
+
+    Pin = abs(transmission("P_in"));
+    Preflect = abs(transmission("P_reflect"));
+    Pthrough = abs(transmission("P_through"));
+    Pup = abs(transmission("P_up"));
+    Pdown = abs(transmission("P_down"));
+
+    upward_efficiency = Pup/Pin;
+    transmission_ratio = Pthrough/Pin;
+    reflection_ratio = Preflect/Pin;
+    downward_leakage = Pdown/Pin;
+    directionality = Pup/(Pup+Pdown);
+    power_balance_error = abs(Pin-Preflect-Pthrough-Pup-Pdown)/Pin;
+
+    matlabsave("results/grating_antenna_3D_power_results.mat",Pin,Preflect,Pthrough,Pup,Pdown,upward_efficiency,transmission_ratio,reflection_ratio,downward_leakage,directionality,power_balance_error);
+    write("results/grating_antenna_3D_power_results.csv","metric,value");
+    write("results/grating_antenna_3D_power_results.csv","P_in,"+num2str(Pin));
+    write("results/grating_antenna_3D_power_results.csv","P_reflect,"+num2str(Preflect));
+    write("results/grating_antenna_3D_power_results.csv","P_through,"+num2str(Pthrough));
+    write("results/grating_antenna_3D_power_results.csv","P_up,"+num2str(Pup));
+    write("results/grating_antenna_3D_power_results.csv","P_down,"+num2str(Pdown));
+    write("results/grating_antenna_3D_power_results.csv","upward_efficiency,"+num2str(upward_efficiency));
+    write("results/grating_antenna_3D_power_results.csv","transmission,"+num2str(transmission_ratio));
+    write("results/grating_antenna_3D_power_results.csv","reflection,"+num2str(reflection_ratio));
+    write("results/grating_antenna_3D_power_results.csv","downward_leakage,"+num2str(downward_leakage));
+    write("results/grating_antenna_3D_power_results.csv","directionality,"+num2str(directionality));
+    write("results/grating_antenna_3D_power_results.csv","power_balance_error,"+num2str(power_balance_error));
+
+    write("results/grating_antenna_3D_run_report.md","# 3D grating antenna FDTD run results");
+    write("results/grating_antenna_3D_run_report.md","P_in = "+num2str(Pin));
+    write("results/grating_antenna_3D_run_report.md","P_reflect = "+num2str(Preflect));
+    write("results/grating_antenna_3D_run_report.md","P_through = "+num2str(Pthrough));
+    write("results/grating_antenna_3D_run_report.md","P_up = "+num2str(Pup));
+    write("results/grating_antenna_3D_run_report.md","P_down = "+num2str(Pdown));
+    write("results/grating_antenna_3D_run_report.md","upward efficiency = "+num2str(upward_efficiency));
+    write("results/grating_antenna_3D_run_report.md","transmission = "+num2str(transmission_ratio));
+    write("results/grating_antenna_3D_run_report.md","reflection = "+num2str(reflection_ratio));
+    write("results/grating_antenna_3D_run_report.md","downward leakage = "+num2str(downward_leakage));
+    write("results/grating_antenna_3D_run_report.md","directionality = "+num2str(directionality));
+    write("results/grating_antenna_3D_run_report.md","power balance error = "+num2str(power_balance_error));
+    ?"Simulation finished. Power results saved to results/grating_antenna_3D_power_results.mat";
+}

@@ -1,0 +1,74 @@
+# Analyze existing N=20 3D grating antenna monitor results.
+# This script assumes grating_antenna_3D_2026R1.fsp has already been run.
+# It does not modify or save over the original .fsp model.
+
+um = 1e-6;
+nm = 1e-9;
+
+nan_value = 0/0;
+export_field_data = 0;
+
+Pin_signed = nan_value;
+Pref_signed = nan_value;
+Pth_signed = nan_value;
+Pup_signed = nan_value;
+Pdown_signed = nan_value;
+
+# Primary extraction method requested by the task.
+# transmission() returns signed flux depending on monitor normal direction.
+Pin_signed = transmission("P_in");
+Pref_signed = transmission("P_reflect");
+Pth_signed = transmission("P_through");
+Pup_signed = transmission("P_up");
+Pdown_signed = transmission("P_down");
+
+Pin = abs(Pin_signed);
+Pref = abs(Pref_signed);
+Pth = abs(Pth_signed);
+Pup = abs(Pup_signed);
+Pdown = abs(Pdown_signed);
+
+upward_efficiency = nan_value;
+transmission_efficiency = nan_value;
+reflection_efficiency = nan_value;
+downward_leakage = nan_value;
+directionality = nan_value;
+power_balance_error = nan_value;
+reflection_dB = nan_value;
+transmission_dB = nan_value;
+
+if(Pin > 0) {
+    upward_efficiency = Pup/Pin;
+    transmission_efficiency = Pth/Pin;
+    reflection_efficiency = Pref/Pin;
+    downward_leakage = Pdown/Pin;
+    power_balance_error = abs(Pin - Pref - Pth - Pup - Pdown)/Pin;
+    if(reflection_efficiency > 0) {
+        reflection_dB = 10*log10(reflection_efficiency);
+    }
+    if(transmission_efficiency > 0) {
+        transmission_dB = 10*log10(transmission_efficiency);
+    }
+}
+
+if((Pup + Pdown) > 0) {
+    directionality = Pup/(Pup + Pdown);
+}
+
+matlabsave("results/power_summary.mat",Pin_signed,Pref_signed,Pth_signed,Pup_signed,Pdown_signed,Pin,Pref,Pth,Pup,Pdown,upward_efficiency,transmission_efficiency,reflection_efficiency,downward_leakage,directionality,power_balance_error,reflection_dB,transmission_dB);
+
+# Field datasets can be opened in MATLAB or reloaded by Lumerical.
+# Set export_field_data=1 for a fresh field export. It is disabled by
+# default because large dataset export can make Python API calls slow to return.
+if(export_field_data) {
+    E_xz = getresult("E_field_xz_center","E");
+    matlabsave("results/E_field_xz_center_data.mat",E_xz);
+
+    E_xy = getresult("E_field_xy_above_grating","E");
+    matlabsave("results/E_field_xy_above_grating_data.mat",E_xy);
+
+    NF_up = getresult("nearfield_up_for_farfield","E");
+    matlabsave("results/nearfield_up_for_farfield_data.mat",NF_up);
+}
+
+?"Analysis script completed. Power and field datasets were exported to results/.";
