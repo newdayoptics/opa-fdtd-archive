@@ -4,7 +4,7 @@
 
 How do the dimensions of a grating change where light goes? Start with a 20-period antenna, compare it with two longer gratings, then follow the power and angular measurements through changes in cladding, mesh spacing and monitor placement.
 
-[Model and dimensions](docs/uniform-model.md) · [All 53 tables](catalog.csv) · [Simulation scripts](models/) · [Python analysis](analysis/)
+**[Explore the interactive project site ↗](https://newdayoptics.github.io/opa-fdtd-archive/)** · [Model and dimensions](docs/uniform-model.md) · [All 53 tables](catalog.csv) · [Simulation scripts](models/) · [Python analysis](analysis/)
 
 ![Two archived sweeps showing upward power versus tooth height and peak angle versus grating period for two widths](docs/sweeps.png)
 
