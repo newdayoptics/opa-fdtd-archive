@@ -1,0 +1,28 @@
+# Fix N=100 grating antenna transverse widths.
+# This script assumes an N=100 model is already open.
+# It changes only geometry y-widths and keeps all monitors unchanged.
+
+switchtolayout;
+
+um = 1e-6;
+wg_width = 0.5*um;
+half_width = wg_width/2;
+N = 100;
+
+# Si waveguide should already be 0.5 um wide; set explicitly for consistency.
+setnamed("Si_waveguide_220nm_xprop","y min",-half_width);
+setnamed("Si_waveguide_220nm_xprop","y max", half_width);
+
+# The SiO2 spacer was previously 2.0 um wide; correct it to 0.5 um.
+setnamed("SiO2_spacer_50nm","y min",-half_width);
+setnamed("SiO2_spacer_50nm","y max", half_width);
+
+# Correct all Si3N4 grating teeth from 2.0 um to 0.5 um.
+for(i=1:N) {
+    tooth_name = "Si3N4_grating_tooth_"+num2str(i);
+    setnamed(tooth_name,"y min",-half_width);
+    setnamed(tooth_name,"y max", half_width);
+}
+
+save("grating_N100/model/grating_antenna_3D_N100_width0p5_2026R1.fsp");
+?"Saved corrected N=100 model: grating_N100/model/grating_antenna_3D_N100_width0p5_2026R1.fsp";

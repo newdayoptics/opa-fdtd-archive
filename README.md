@@ -1,58 +1,54 @@
-# A uniform silicon waveguide grating antenna
+# Optical phased arrays · FDTD grating studies
 
-This snapshot documents a three-dimensional FDTD model from 21 May 2026.
-It shows how a forward-propagating fundamental TE mode in a silicon
-waveguide couples to a uniform row of silicon nitride teeth. The archive
-contains two original Lumerical scripts, a parameter snapshot and one
-historical power table.
+**Newday Optics** · Silicon waveguides and silicon nitride grating antennas · May–November 2026
 
-## Geometry and excitation
+How do the dimensions of a grating change where light goes? Start with a 20-period antenna, compare it with two longer gratings, then follow the power and angular measurements through changes in cladding, mesh spacing and monitor placement.
 
-The waveguide runs along +x. The silicon core is 500 nm wide and 220 nm
-thick. A 50 nm silica spacer separates it from the 300 nm thick silicon
-nitride teeth. Each of the 20 periods spans 600 nm. The duty cycle is 0.5,
-so each tooth is 300 nm long along x and 2 µm wide along y. The design
-length of 12 µm includes the final half-period gap.
+[Model and dimensions](docs/uniform-model.md) · [All 53 tables](catalog.csv) · [Simulation scripts](models/) · [Python analysis](analysis/)
 
-The source wavelength is 1550 nm. The model uses fixed refractive indices
-of 3.476 for silicon, 1.444 for silica and 2.0 for silicon nitride.
+![Two archived sweeps showing upward power versus tooth height and peak angle versus grating period for two widths](docs/sweeps.png)
 
-## Reading the archive
+Each panel represents a separate study. Lines connect the archived samples. [Height data](studies/02-power-and-symmetry/tooth-height.csv) · [Period data](studies/04-geometry-and-cladding/period-scan.csv)
 
-| File | Role |
-| --- | --- |
-| [Build script](build_grating_antenna_3D.lsf) | Defines the geometry, mode source, mesh and monitors. |
-| [Analysis script](analyze_grating_results.lsf) | Reads five signed monitor fluxes from a solved project and calculates power ratios. |
-| [Example parameters](example/parameters.json) | A transcription of the main settings. The build script defines its parameters inline. |
-| [Historical power table](results/power_summary.csv) | Eighteen scalar readings from the same 20-period case. |
+## Try it offline
 
-## Using the scripts
+From the root of a checkout, run the following command with Python 3.9 or later. The reader uses only the standard library and writes no simulation files.
 
-Reading the table and parameter file requires only a text editor.
-The scripts target Ansys Lumerical FDTD 2026 R1. The software and saved
-simulation project are excluded from this archive.
+```sh
+python -B analysis/read_archive.py
+```
 
-**Use an empty project in a fresh working directory.** The build script
-switches to layout mode, deletes all objects in the active project and
-saves `grating_antenna_3D_2026R1.fsp` in the working directory. The
-default `run_full_simulation = 0` builds and saves the layout only.
+The reader verifies the SHA-256 and row count of each CSV in the catalog, recomputes three power ratios from signed-monitor exports and integrates a separate 1,601-point longitudinal profile.
 
-The analysis script expects a completed simulation with monitor data
-loaded in the active session and a writable `results/` directory.
-It writes `results/power_summary.mat`. Field export is disabled by
-default. The CSV here is a historical export. The scripts do not
-regenerate that CSV directly.
+| Uniform grating | Upward fraction | Through fraction | Power balance residual |
+| --- | ---: | ---: | ---: |
+| [20 periods](results/power_summary.csv) | 5.17% | 87.31% | 3.36% |
+| [50 periods](studies/01-uniform-gratings/50-periods.csv) | 11.72% | 71.48% | 7.42% |
+| [100 periods](studies/01-uniform-gratings/100-periods.csv) | 20.10% | 51.39% | 12.40% |
 
-## Interpreting the table
+The longer layouts send more power through the upward monitor. The balance residual also grows. The [six-face records](studies/02-power-and-symmetry/signed-box-flux.csv) show how the accounting changed when lateral flux was recorded. Monitor coverage and geometry differ between studies.
 
-The signed quantities retain the monitor orientation. The ratios use
-absolute fluxes. For example, `upward_efficiency` is
-`Pup_abs / Pin_abs`, and `directionality` is
-`Pup_abs / (Pup_abs + Pdown_abs)`. The historical balance diagnostic is
+## Explore the archive
 
-    abs(Pin_abs - Pref_abs - Pth_abs - Pup_abs - Pdown_abs) / Pin_abs
+| Study | Question | Tables |
+| --- | --- | ---: |
+| [Uniform gratings](studies/01-uniform-gratings/) | What changes with 20, 50 and 100 periods? | 8 |
+| [Power and symmetry](studies/02-power-and-symmetry/) | How much power escapes the monitor box? | 6 |
+| [Angular response](studies/03-angular-response/) | How does the definition of pointing affect the angle? | 4 |
+| [Geometry and cladding](studies/04-geometry-and-cladding/) | How do duty cycle, width, cladding and pitch affect direction? | 6 |
+| [Discretization](studies/05-discretization/) | How do mesh and time settings shift the reported peak? | 8 |
+| [Sampling and registration](studies/06-sampling-and-registration/) | How sensitive are results to vertical registration? | 7 |
+| [Cross-platform reproduction](studies/07-reproduction/) | Which measurements reproduce on a second workstation? | 8 |
+| [Flux and projection](studies/08-flux-and-projection/) | How do flux orientation and angular resolution affect the result? | 6 |
 
-The finite monitor planes leave a residual of about 3.36% by this
-definition. The table describes this geometry and monitor placement only.
-The scripts and table were checked against archived files without running
-a new simulation.
+## What the archive contains
+
+The [3D builder](build_grating_antenna_3D.lsf) defines its own parameters. The [example configuration](example/parameters.json) records them for inspection. The [analysis script](analyze_grating_results.lsf) reads a solved project. Use a disposable working directory for Lumerical scripts because some clear the active layout or save a project. See the [order of operations](models/README.md).
+
+The catalog dates refer to source snapshots in China Standard Time, including copies of older results reused in later studies. Its descriptions distinguish estimates, parameter sweeps and repeat analyses. Table rows can refer to the same field at several integration resolutions. The release materials and Git commits were prepared later.
+
+This selection covers source files dated 11 May through 13 November 2026, with a cutoff before 15 November. It omits proprietary solver software, project binaries, raw field volumes, operational logs, manuscripts and subsequent design work.
+
+## License
+
+The [MIT license](LICENSE) applies to the Python and Lumerical source files (`*.py`, `*.lsf`) in this repository. All rights in the datasets, example configuration, figures and documentation are reserved by their respective owners. They are excluded from the MIT grant.

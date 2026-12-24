@@ -1,0 +1,5 @@
+lifecycle_stage,physical_cause,parameter_mapping,spatial_pattern,amplitude,unit
+manufacturing proxy,Si layer planar boundary bias,All Si waveguide y span 490/510 nm; each side -/+5 nm; no abrupt input/output junction,uniform deterministic probe,"-5,+5 per side",nm
+manufacturing proxy,SiN layer planar boundary bias,All 60 teeth x span 290/310 nm and y span 490/510 nm; centers fixed,uniform deterministic probe,"-5,+5 per side",nm
+manufacturing proxy,Spacer clear-gap deviation,Spacer 45/55 nm; Si fixed; all tooth bottoms follow spacer top; same-index fill continuous,uniform deterministic probe,"-5,+5 gap",nm
+manufacturing proxy,SiN thickness deviation,All tooth heights 290/310 nm; bottoms and in-plane geometry fixed,uniform deterministic probe,"-10,+10 height",nm

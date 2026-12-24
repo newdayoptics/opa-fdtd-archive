@@ -1,0 +1,33 @@
+case,section,point,y_sign,nominal_owner,sampled_owner
+W050,first_tooth,P1,1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W050,first_tooth,P1,-1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W050,first_tooth,P2,1,FDTD background,FDTD background
+W050,first_tooth,P2,-1,FDTD background,FDTD background
+W050,first_tooth,P3,1,FDTD background,FDTD background
+W050,first_tooth,P3,-1,FDTD background,FDTD background
+W050,first_tooth,P4,1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps
+W050,first_tooth,P4,-1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps
+W050,first_gap,P1,1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W050,first_gap,P1,-1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W050,first_gap,P2,1,FDTD background,FDTD background
+W050,first_gap,P2,-1,FDTD background,FDTD background
+W050,first_gap,P3,1,FDTD background,FDTD background
+W050,first_gap,P3,-1,FDTD background,FDTD background
+W050,first_gap,P4,1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps
+W050,first_gap,P4,-1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps
+W060,first_tooth,P1,1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W060,first_tooth,P1,-1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W060,first_tooth,P2,1,FDTD background,FDTD background
+W060,first_tooth,P2,-1,FDTD background,FDTD background
+W060,first_tooth,P3,1,FDTD background,FDTD background
+W060,first_tooth,P3,-1,FDTD background,FDTD background
+W060,first_tooth,P4,1,Si3N4_grating_tooth_1,Si3N4_grating_tooth_1
+W060,first_tooth,P4,-1,Si3N4_grating_tooth_1,Si3N4_grating_tooth_1
+W060,first_gap,P1,1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W060,first_gap,P1,-1,SiO2_spacer_50nm,SiO2_spacer_50nm
+W060,first_gap,P2,1,FDTD background,FDTD background
+W060,first_gap,P2,-1,FDTD background,FDTD background
+W060,first_gap,P3,1,FDTD background,FDTD background
+W060,first_gap,P3,-1,FDTD background,FDTD background
+W060,first_gap,P4,1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps
+W060,first_gap,P4,-1,SiO2_deposited_upper_cladding_fills_grating_gaps,SiO2_deposited_upper_cladding_fills_grating_gaps

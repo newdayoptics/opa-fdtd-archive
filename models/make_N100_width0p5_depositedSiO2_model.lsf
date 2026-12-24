@@ -1,0 +1,56 @@
+# Create a corrected N=100 width0p5 model for deposited SiO2 upper cladding.
+# This is different from the earlier "top-only SiO2" model:
+# SiO2 starts from the top of the 50 nm spacer and fills the grating gaps,
+# the grating side regions, and the region above the Si3N4 teeth.
+# Si3N4 teeth are given a lower mesh order so they override the overlapping
+# SiO2 cladding volume.
+
+switchtolayout;
+
+N = 100;
+
+# Remove the earlier top-only cladding if it exists in the opened model.
+if (getnamednumber("SiO2_upper_cladding_above_Si3N4") > 0) {
+    select("SiO2_upper_cladding_above_Si3N4");
+    delete;
+}
+
+if (getnamednumber("SiO2_deposited_upper_cladding_fills_grating_gaps") > 0) {
+    select("SiO2_deposited_upper_cladding_fills_grating_gaps");
+    delete;
+}
+
+xmin = getnamed("FDTD","x min");
+xmax = getnamed("FDTD","x max");
+ymin = getnamed("FDTD","y min");
+ymax = getnamed("FDTD","y max");
+zmax = getnamed("FDTD","z max");
+z_spacer_top = getnamed("SiO2_spacer_50nm","z max");
+
+# Oxide deposition volume: this fills air gaps around/above the Si3N4 grating.
+addrect;
+set("name","SiO2_deposited_upper_cladding_fills_grating_gaps");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",ymin);
+set("y max",ymax);
+set("z min",z_spacer_top);
+set("z max",zmax);
+set("material","<Object defined dielectric>");
+set("index",1.444);
+set("override mesh order from material database",1);
+set("mesh order",4);
+
+# Ensure Si3N4 teeth remain Si3N4 where they overlap the deposited SiO2 block.
+for(i=1:N) {
+    tooth_name = "Si3N4_grating_tooth_"+num2str(i);
+    setnamed(tooth_name,"override mesh order from material database",1);
+    setnamed(tooth_name,"mesh order",2);
+}
+
+# Keep silicon waveguide priority above oxide where applicable.
+setnamed("Si_waveguide_220nm_xprop","override mesh order from material database",1);
+setnamed("Si_waveguide_220nm_xprop","mesh order",2);
+
+save("grating_N100/model/grating_antenna_3D_N100_width0p5_depositedSiO2_2026R1.fsp");
+?"Saved corrected deposited-SiO2 model: grating_N100/model/grating_antenna_3D_N100_width0p5_depositedSiO2_2026R1.fsp";

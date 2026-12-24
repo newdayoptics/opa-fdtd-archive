@@ -1,0 +1,30 @@
+# Create a new N=100 width-corrected model with SiO2 replacing the air above Si3N4.
+# This script assumes an N=100 width0p5 model is open.
+# It keeps existing monitors unchanged and does not run the simulation.
+
+switchtolayout;
+
+um = 1e-6;
+
+xmin = getnamed("FDTD","x min");
+xmax = getnamed("FDTD","x max");
+ymin = getnamed("FDTD","y min");
+ymax = getnamed("FDTD","y max");
+zmax = getnamed("FDTD","z max");
+
+# The Si3N4 top is read from the first grating tooth.
+z_sin_top = getnamed("Si3N4_grating_tooth_1","z max");
+
+addrect;
+set("name","SiO2_upper_cladding_above_Si3N4");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",ymin);
+set("y max",ymax);
+set("z min",z_sin_top);
+set("z max",zmax);
+set("material","<Object defined dielectric>");
+set("index",1.444);
+
+save("grating_N100/model/grating_antenna_3D_N100_width0p5_topSiO2_2026R1.fsp");
+?"Saved new model with top SiO2 cladding: grating_N100/model/grating_antenna_3D_N100_width0p5_topSiO2_2026R1.fsp";

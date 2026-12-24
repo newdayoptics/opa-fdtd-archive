@@ -1,0 +1,79 @@
+# Create an N=100 copy from the original N=20 3D grating antenna model.
+# This script does not run the simulation.
+
+switchtolayout;
+
+um = 1e-6;
+nm = 1e-9;
+
+N_old = 20;
+N_new = 100;
+period = 600*nm;
+duty = 0.5;
+tooth_length = duty*period;
+
+t_si = 220*nm;
+t_spacer = 50*nm;
+t_sin = 300*nm;
+grating_y_span = 2.0*um;
+input_wg_length = 6*um;
+output_wg_length = 6*um;
+
+x_grating_start = 0;
+x_grating_end = N_new*period;
+xmin = -input_wg_length;
+xmax = x_grating_end + output_wg_length;
+
+z_si_max = t_si;
+z_spacer_max = t_si + t_spacer;
+z_sin_min = z_spacer_max;
+z_sin_max = z_spacer_max + t_sin;
+
+for(i=1:N_old) {
+    name = "Si3N4_grating_tooth_"+num2str(i);
+    select(name);
+    delete;
+}
+
+for(i=1:N_new) {
+    addrect;
+    set("name","Si3N4_grating_tooth_"+num2str(i));
+    set("x min",x_grating_start + (i-1)*period);
+    set("x max",x_grating_start + (i-1)*period + tooth_length);
+    set("y min",-grating_y_span/2);
+    set("y max",grating_y_span/2);
+    set("z min",z_sin_min);
+    set("z max",z_sin_max);
+    set("material","<Object defined dielectric>");
+    set("index",2.0);
+}
+
+setnamed("FDTD","x min",xmin);
+setnamed("FDTD","x max",xmax);
+
+setnamed("SiO2_substrate","x min",xmin);
+setnamed("SiO2_substrate","x max",xmax);
+setnamed("Si_waveguide_220nm_xprop","x min",xmin);
+setnamed("Si_waveguide_220nm_xprop","x max",xmax);
+setnamed("SiO2_spacer_50nm","x min",x_grating_start - 0.5*um);
+setnamed("SiO2_spacer_50nm","x max",x_grating_end + 0.5*um);
+
+setnamed("P_through","x",x_grating_end + 1.5*um);
+setnamed("P_up","x min",x_grating_start - 0.5*um);
+setnamed("P_up","x max",x_grating_end + 0.5*um);
+setnamed("P_down","x min",x_grating_start - 0.5*um);
+setnamed("P_down","x max",x_grating_end + 0.5*um);
+setnamed("nearfield_up_for_farfield","x min",x_grating_start - 1.0*um);
+setnamed("nearfield_up_for_farfield","x max",x_grating_end + 1.0*um);
+setnamed("E_field_xz_center","x min",xmin + 0.5*um);
+setnamed("E_field_xz_center","x max",xmax - 0.5*um);
+setnamed("E_field_xy_above_grating","x min",x_grating_start - 0.5*um);
+setnamed("E_field_xy_above_grating","x max",x_grating_end + 0.5*um);
+
+setnamed("mesh_Si_waveguide","x min",xmin + 0.5*um);
+setnamed("mesh_Si_waveguide","x max",xmax - 0.5*um);
+setnamed("mesh_spacer_grating_nearfield","x min",x_grating_start - 0.5*um);
+setnamed("mesh_spacer_grating_nearfield","x max",x_grating_end + 0.5*um);
+
+save("grating_antenna_3D_N100_2026R1.fsp");
+?"Saved updated grating antenna model with N=100. No simulation was run.";

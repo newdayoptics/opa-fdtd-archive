@@ -1,0 +1,159 @@
+switchtolayout;
+deleteall;
+
+# =========================
+# 2D grating antenna minimal model
+# Units
+# =========================
+um = 1e-6;
+nm = 1e-9;
+
+lambda0 = 1.55*um;
+
+# SOI waveguide parameters
+t_si = 220*nm;
+etch_depth = 70*nm;
+t_slab = t_si - etch_depth;
+
+period = 630*nm;
+duty = 0.5;
+N = 12;
+
+wg_left = 3*um;
+buffer_right = 2*um;
+
+x0 = 0;
+x1 = N*period;
+
+xmin = -wg_left;
+xmax = x1 + buffer_right;
+
+box_t = 2*um;
+air_t = 2.5*um;
+
+# =========================
+# FDTD region
+# =========================
+addfdtd;
+#set("name","FDTD_2D_minimal");
+set("dimension","2D");
+set("x min",xmin-1*um);
+set("x max",xmax+1*um);
+set("y min",-box_t);
+set("y max",air_t);
+set("x min bc","PML");
+set("x max bc","PML");
+set("y min bc","PML");
+set("y max bc","PML");
+set("mesh accuracy",2);
+set("simulation time",1000e-15);
+
+# =========================
+# SiO2 BOX
+# =========================
+addrect;
+set("name","BOX_SiO2");
+set("x min",xmin-1*um);
+set("x max",xmax+1*um);
+set("y min",-box_t);
+set("y max",0);
+set("z span",1*um);
+set("material","<Object defined dielectric>");
+set("index",1.44);
+
+# =========================
+# Silicon slab after shallow etch
+# =========================
+addrect;
+set("name","Si_slab_150nm");
+set("x min",xmin-1*um);
+set("x max",xmax+1*um);
+set("y min",0);
+set("y max",t_slab);
+set("z span",1*um);
+set("material","<Object defined dielectric>");
+set("index",3.48);
+
+# =========================
+# Input full-height silicon waveguide
+# =========================
+addrect;
+set("name","Input_full_Si_waveguide");
+set("x min",xmin-1*um);
+set("x max",0);
+set("y min",t_slab);
+set("y max",t_si);
+set("z span",1*um);
+set("material","<Object defined dielectric>");
+set("index",3.48);
+
+# =========================
+# Grating teeth
+# =========================
+tooth_w = duty*period;
+
+for(i=1:N) {
+    addrect;
+    set("name","grating_tooth_"+num2str(i));
+    set("x min",(i-1)*period);
+    set("x max",(i-1)*period + tooth_w);
+    set("y min",t_slab);
+    set("y max",t_si);
+    set("z span",1*um);
+    set("material","<Object defined dielectric>");
+    set("index",3.48);
+}
+
+# =========================
+# Mode source: light propagates from left to right
+# =========================
+addmode;
+set("name","source_TE0");
+set("injection axis","x-axis");
+set("direction","Forward");
+set("x",-2*um);
+set("y",t_si/2);
+set("y span",1.2*um);
+set("wavelength start",1.50*um);
+set("wavelength stop",1.60*um);
+
+# =========================
+# Field monitor for checking radiation
+# =========================
+addprofile;
+set("name","field_xy");
+set("monitor type","2D Z-normal");
+set("x min",xmin);
+set("x max",xmax);
+set("y min",-0.5*um);
+set("y max",2.0*um);
+
+# Upward radiation monitor
+addpower;
+set("name","P_up");
+set("monitor type","Linear X");
+set("x min",0);
+set("x max",x1);
+set("y",1.5*um);
+
+# Transmission monitor after grating
+addpower;
+set("name","P_through");
+set("monitor type","Linear Y");
+set("x",x1+0.7*um);
+set("y min",-0.2*um);
+set("y max",0.8*um);
+
+# Mesh override around grating
+addmesh;
+set("name","mesh_grating");
+set("x min",-0.5*um);
+set("x max",x1+0.5*um);
+set("y min",-0.1*um);
+set("y max",0.4*um);
+set("dx",20*nm);
+set("dy",10*nm);
+
+setglobalmonitor("frequency points",21);
+
+?"2D grating antenna minimal model has been created.";
